@@ -1,0 +1,98 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    ":semanticCommits",
+    ":semanticCommitTypeAll(chore)",
+    "schedule:weekly"
+  ],
+  "labels": ["dependencies"],
+  "dependencyDashboard": true,
+  "rangeStrategy": "pin",
+  "postUpdateOptions": ["npmDedupe"],
+  "minimumReleaseAge": "3 days",
+  "internalChecksFilter": "strict",
+  "prConcurrentLimit": 5,
+  "lockFileMaintenance": {
+    "enabled": true,
+    "automerge": true
+  },
+  "packageRules": [
+    {
+      "description": "Auto-merge devDependency patch and minor bumps. Every one of these is gated on the CI workflow: Renovate will not merge a PR whose checks have not passed.",
+      "matchDepTypes": ["devDependencies"],
+      "matchUpdateTypes": ["patch", "minor", "pin", "digest"],
+      "automerge": true
+    },
+    {
+      "description": "Patch bumps of runtime dependencies ship to consumers - web-vitals ends up in every page that bundles this SDK - so only the patch range auto-merges.",
+      "matchDepTypes": ["dependencies"],
+      "matchUpdateTypes": ["patch"],
+      "automerge": true
+    },
+    {
+      "description": "Majors always get a human. CI passing proves this package still builds, not that the upgrade is right for the people installing it.",
+      "matchUpdateTypes": ["major"],
+      "automerge": false,
+      "addLabels": ["major"]
+    },
+    {
+      "description": "peerDependencies are the public contract - changing a range changes which framework versions consumers are allowed to install. Widen rather than pin, and never merge unattended.",
+      "matchDepTypes": ["peerDependencies"],
+      "rangeStrategy": "widen",
+      "automerge": false,
+      "addLabels": ["public-api"]
+    },
+    {
+      "description": "These aliases pin older majors on purpose, so the adapters keep being tested against the oldest versions the peer ranges promise. A major bump would test the newest one twice.",
+      "matchDepNames": ["react-router-dom-v6", "react-router-v7", "vue-router-v5"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "TypeScript and @types/node set the type-checking floor. A minor of either can introduce errors that CI catches but that need a judgement call rather than a merge.",
+      "matchPackageNames": ["typescript", "@types/node"],
+      "automerge": false
+    },
+    {
+      "description": "Each framework's packages move together; upgrading one without the others is rarely what you want.",
+      "matchPackageNames": ["@angular/**", "zone.js"],
+      "groupName": "angular"
+    },
+    {
+      "matchPackageNames": ["react", "react-dom", "@types/react", "@types/react-dom"],
+      "groupName": "react"
+    },
+    {
+      "matchPackageNames": ["react-router", "@react-router/**"],
+      "groupName": "react-router"
+    },
+    {
+      "matchPackageNames": ["vue", "vue-router"],
+      "groupName": "vue"
+    },
+    {
+      "matchPackageNames": ["@opentelemetry/**"],
+      "groupName": "opentelemetry"
+    },
+    {
+      "description": "Group the remaining tool families so a routine week is a few PRs rather than a dozen.",
+      "matchPackageNames": ["@commitlint/**", "husky"],
+      "groupName": "commit tooling"
+    },
+    {
+      "matchPackageNames": ["vitest", "@vitest/**", "jsdom"],
+      "groupName": "vitest"
+    },
+    {
+      "matchPackageNames": ["tsup", "esbuild", "vite", "webpack"],
+      "groupName": "bundlers"
+    },
+    {
+      "description": "GitHub Actions are pinned by tag; digest bumps are noise worth merging automatically.",
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["patch", "minor", "digest", "pin"],
+      "automerge": true
+    }
+  ]
+}

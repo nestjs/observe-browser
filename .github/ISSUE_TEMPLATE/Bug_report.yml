@@ -1,0 +1,111 @@
+name: "\U0001F41B Bug Report"
+description: "If something isn't working as expected \U0001F914"
+labels: ['needs triage', 'bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## :warning: We use GitHub Issues to track bug reports, feature requests and regressions
+
+        If you are not sure that your issue is a bug, you could:
+
+        - use our [Discord community](https://discord.gg/NestJS)
+        - use [StackOverflow using the tag `nestjs`](https://stackoverflow.com/questions/tagged/nestjs)
+        - If it's just a quick question you can ping [our Twitter](https://twitter.com/nestframework)
+
+        **NOTE:** You don't need to answer questions that you know that aren't relevant.
+
+        ---
+
+  - type: checkboxes
+    attributes:
+      label: 'Is there an existing issue for this?'
+      description: 'Please search [here](./?q=is%3Aissue) to see if an issue already exists for the bug you encountered'
+      options:
+        - label: 'I have searched the existing issues'
+          required: true
+
+  - type: textarea
+    validations:
+      required: true
+    attributes:
+      label: 'Current behavior'
+      description: 'How the issue manifests?'
+
+  - type: input
+    validations:
+      required: true
+    attributes:
+      label: 'Minimum reproduction code'
+      description: 'An URL to some git repository or gist that reproduces this issue. [Wtf is a minimum reproduction?](https://jmcdo29.github.io/wtf-is-a-minimum-reproduction)'
+      placeholder: 'https://github.com/...'
+
+  - type: textarea
+    attributes:
+      label: 'Steps to reproduce'
+      description: |
+        How the issue manifests?
+        You could leave this blank if you already wrote this in your reproduction code/repo
+      placeholder: |
+        1. `npm i`
+        2. `npm run dev`
+        3. Open the page, then see error...
+
+  - type: textarea
+    validations:
+      required: true
+    attributes:
+      label: 'Expected behavior'
+      description: 'A clear and concise description of what you expected to happen (or code)'
+
+  - type: markdown
+    attributes:
+      value: |
+        ---
+
+  - type: input
+    validations:
+      required: true
+    attributes:
+      label: 'Package version'
+      description: 'Which version of `@nestjs/observe-browser` are you using?'
+      placeholder: '0.1.0'
+
+  - type: input
+    attributes:
+      label: 'Framework and entry point'
+      description: 'Which framework and version, and which entry point: `/angular`, `/react`, `/react-router`, `/tanstack-router`, `/next`, `/vue`, or the core alone?'
+      placeholder: 'React Router 7.9, with @nestjs/observe-browser/react-router'
+
+  - type: input
+    attributes:
+      label: 'Bundler'
+      description: 'Which bundler, and which version, builds the page?'
+      placeholder: 'Vite 8.4'
+
+  - type: checkboxes
+    attributes:
+      label: 'In which browsers have you seen it?'
+      options:
+        - label: Chrome, Edge or another Chromium browser
+        - label: Firefox
+        - label: Safari
+        - label: A mobile browser (Android or iOS)
+
+  - type: input
+    attributes:
+      label: 'Node.js version'
+      description: 'For the CLI and the build plugins: which version of Node.js are you using?'
+      placeholder: '22.12.0'
+
+  - type: markdown
+    attributes:
+      value: |
+        ---
+
+  - type: textarea
+    attributes:
+      label: 'Other'
+      description: |
+        Anything else relevant? eg: the browser console with `debug: true`, logs, OS version, package manager, etc.
+        **Tip:** You can attach images, recordings or log files by clicking this area to highlight it and then dragging files in

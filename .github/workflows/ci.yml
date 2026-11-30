@@ -1,0 +1,99 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+# A superseded run tells you nothing, and Renovate opens PRs in bursts.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # husky's documented CI opt-out.
+  HUSKY: 0
+  # The e2e builds a Next.js fixture app; nothing of it should phone home.
+  NEXT_TELEMETRY_DISABLED: 1
+
+jobs:
+  check:
+    name: check (node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The toolchain - vitest, tsup, jsdom, Angular, React Router,
+        # commitlint - needs Node 22 or later. The 20.19 floor that `engines`
+        # promises for the CLI and the build plugins is the job below.
+        node: ["22", "24"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - run: npm ci
+
+      # Type-check, unit tests, the build, the size budget, and the packed
+      # types resolved the ways consumers resolve them (bundler, node16, node).
+      - run: npm run check
+
+  # What runs in Node for users - the CLI and the build plugins - promises
+  # 20.19 in `engines`, which the toolchain above can't run on. So: build on
+  # 24, then load what ships on the floor, where dropping below it is the
+  # regression nobody notices locally.
+  node-floor:
+    name: CLI and build plugins (node 20.19)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run build
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20.19"
+
+      - run: node dist/cli.cjs --help
+
+      - name: load the build plugins, ESM and CommonJS
+        run: |
+          node -e 'require("./dist/vite.cjs"); require("./dist/webpack.cjs")'
+          node --input-type=module -e 'await import("./dist/vite.js"); await import("./dist/webpack.js")'
+
+  e2e:
+    name: e2e (Chrome, Firefox, WebKit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - run: npm ci
+
+      # Chrome is the runner's own Google Chrome. Firefox and WebKit are the
+      # builds this playwright-core version drives.
+      - run: npx playwright-core install --with-deps firefox webkit
+
+      # The built SDK in real browsers, against a fake collector and fake
+      # backends: no Observe API is involved.
+      - run: npm run e2e
+        env:
+          E2E_BROWSERS: chrome,firefox,webkit
