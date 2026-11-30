@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "types": ["node"],
+    "paths": {
+      "@nestjs/observe-browser": ["../../src/index.ts"],
+      "@nestjs/observe-browser/*": ["../../src/*/index.ts"],
+      "@nestjs/observe-browser/react": ["../../src/react/index.ts"],
+      "@nestjs/observe-browser/vue": ["../../src/vue/index.ts"],
+      "@nestjs/observe-browser/addons": ["../../src/addons/index.ts"]
+    }
+  },
+  "include": ["**/*.ts", "**/*.tsx"]
+}

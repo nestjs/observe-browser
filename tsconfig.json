@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "isolatedModules": true,
+    "resolveJsonModule": true,
+    "useUnknownInCatchVariables": false,
+    "types": ["node", "vitest/globals"],
+    "paths": {
+      "@nestjs/observe-browser": ["./src/index.ts"],
+      "@nestjs/observe-browser/addons": ["./src/addons/index.ts"]
+    }
+  },
+  "include": ["src", "test", "examples/plain/*.ts", "vitest.config.ts", "tsup.config.ts"]
+}

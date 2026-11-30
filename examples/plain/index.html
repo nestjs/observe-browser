@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Observe browser SDK - plain example</title>
+    <link rel="stylesheet" href="/site.css?v=1" />
+    <!-- Served by serve.mjs from its environment: key, endpoint, API URL. -->
+    <script src="/config.js"></script>
+  </head>
+  <body>
+    <h1>Orders</h1>
+    <p>Route <code id="route">/</code> - view / trace id <code id="trace">-</code></p>
+    <p>
+      <button id="fetch">fetch order</button>
+      <button id="xhr">XHR order</button>
+      <button id="navigate">open an order</button>
+      <button id="home">home</button>
+    </p>
+    <p>
+      <button id="warn" class="btn" data-test="warn">console.warn</button>
+      <button id="slow" class="btn">slow click (INP)</button>
+      <button id="slower" class="btn">slower click (INP)</button>
+    </p>
+    <p>
+      <button id="throw">throw (uncaught)</button>
+      <button id="reject">reject (unhandled)</button>
+      <button id="capture">captureError</button>
+      <button id="flush">flush</button>
+    </p>
+    <p>
+      <button id="checkout">checkout (spans)</button>
+      <button id="cause">throw with a cause</button>
+      <button id="fail">failing request</button>
+    </p>
+    <pre id="log"></pre>
+    <script type="module" src="{{script}}"></script>
+  </body>
+</html>

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>observe-browser hermetic e2e: plain</title>
+    <!-- Render-blocking and slow: a same-origin stylesheet, a cross-origin classic script. -->
+    <link rel="stylesheet" href="/slow/blocking.css?ms=120&amp;v=1" />
+    <script src="{{api}}/slow/blocking.js?ms=150&amp;v=1"></script>
+    <!-- Slow, not blocking: a third-party style widget. -->
+    <script async src="{{api}}/slow/widget.js?ms=300&amp;shop=12"></script>
+    <!-- The app, its URL carrying a token as signed CDN URLs do: frames must mask it. -->
+    <script type="module" src="{{script}}?build=1&amp;token={{canary}}"></script>
+  </head>
+  <body>
+    <h1 id="title">Orders</h1>
+    <p>
+      <button id="slow" class="btn primary">slow click</button>
+      <button id="warn" class="btn" data-test="warn">warn</button>
+      <button id="fetch" class="btn">fetch</button>
+      <button id="navigate" class="btn">open an order</button>
+      <button id="throw" class="btn danger">throw</button>
+      <button id="reject" class="btn danger">reject</button>
+      <button id="capture" class="btn">capture</button>
+      <input id="email" name="email" type="email" value="jane@example.com" />
+    </p>
+    <p>
+      <button id="spans" class="btn">checkout spans</button>
+      <button id="cause" class="btn">cause</button>
+      <button id="declined" class="btn">declined</button>
+      <button id="fail" class="btn">failing request</button>
+      <button id="data" class="btn">error data</button>
+    </p>
+    <img id="hero" src="/slow/hero.png?ms=200&amp;w=600&amp;h=300" width="600" height="300" alt="" />
+  </body>
+</html>

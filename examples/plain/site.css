@@ -1,0 +1,9 @@
+/* Linked from the page's <head>: a render-blocking stylesheet, so the load
+   view's asset timing has one to report (`rb: 1`). */
+body { font: 16px/1.5 system-ui, sans-serif; margin: 2rem auto; max-width: 52rem; padding: 0 1rem; }
+h1 { font-size: 2.4rem; margin: 0 0 0.25rem; }
+button { font: inherit; margin: 0 0.5rem 0.5rem 0; padding: 0.4rem 0.8rem; }
+code, pre { font: 13px/1.4 ui-monospace, monospace; }
+pre { background: #f4f4f5; padding: 0.75rem; max-height: 20rem; overflow: auto; }
+/* Pushed in above the content after load: the layout shift CLS names. */
+.promo-banner { background: #fef3c7; padding: 2rem 1rem; margin-bottom: 1rem; }

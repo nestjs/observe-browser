@@ -1,0 +1,269 @@
+{
+  "name": "@nestjs/observe-browser",
+  "version": "0.1.0",
+  "description": "Browser SDK for NestJS Observe - page views, Web Vitals, fetch/XHR spans and errors, joined to your Nest traces",
+  "author": "Kamil Mysliwiec",
+  "homepage": "https://observe.nestjs.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nestjs/observe-browser.git"
+  },
+  "bugs": {
+    "url": "https://github.com/nestjs/observe-browser/issues"
+  },
+  "keywords": [
+    "nestjs",
+    "observe",
+    "rum",
+    "real-user-monitoring",
+    "web-vitals",
+    "browser",
+    "tracing",
+    "error-tracking",
+    "opentelemetry"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "angular": [
+        "./dist/angular.d.ts"
+      ],
+      "react": [
+        "./dist/react.d.ts"
+      ],
+      "react-router": [
+        "./dist/react-router.d.ts"
+      ],
+      "tanstack-router": [
+        "./dist/tanstack-router.d.ts"
+      ],
+      "next": [
+        "./dist/next.d.ts"
+      ],
+      "vue": [
+        "./dist/vue.d.ts"
+      ],
+      "addons": [
+        "./dist/addons.d.ts"
+      ],
+      "vite": [
+        "./dist/vite.d.ts"
+      ],
+      "webpack": [
+        "./dist/webpack.d.ts"
+      ]
+    }
+  },
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./angular": {
+      "import": {
+        "types": "./dist/angular.d.ts",
+        "default": "./dist/angular.js"
+      },
+      "require": {
+        "types": "./dist/angular.d.cts",
+        "default": "./dist/angular.cjs"
+      }
+    },
+    "./react": {
+      "import": {
+        "types": "./dist/react.d.ts",
+        "default": "./dist/react.js"
+      },
+      "require": {
+        "types": "./dist/react.d.cts",
+        "default": "./dist/react.cjs"
+      }
+    },
+    "./react-router": {
+      "import": {
+        "types": "./dist/react-router.d.ts",
+        "default": "./dist/react-router.js"
+      },
+      "require": {
+        "types": "./dist/react-router.d.cts",
+        "default": "./dist/react-router.cjs"
+      }
+    },
+    "./tanstack-router": {
+      "import": {
+        "types": "./dist/tanstack-router.d.ts",
+        "default": "./dist/tanstack-router.js"
+      },
+      "require": {
+        "types": "./dist/tanstack-router.d.cts",
+        "default": "./dist/tanstack-router.cjs"
+      }
+    },
+    "./next": {
+      "import": {
+        "types": "./dist/next.d.ts",
+        "default": "./dist/next.js"
+      },
+      "require": {
+        "types": "./dist/next.d.cts",
+        "default": "./dist/next.cjs"
+      }
+    },
+    "./vue": {
+      "import": {
+        "types": "./dist/vue.d.ts",
+        "default": "./dist/vue.js"
+      },
+      "require": {
+        "types": "./dist/vue.d.cts",
+        "default": "./dist/vue.cjs"
+      }
+    },
+    "./addons": {
+      "import": {
+        "types": "./dist/addons.d.ts",
+        "default": "./dist/addons.js"
+      },
+      "require": {
+        "types": "./dist/addons.d.cts",
+        "default": "./dist/addons.cjs"
+      }
+    },
+    "./vite": {
+      "import": {
+        "types": "./dist/vite.d.ts",
+        "default": "./dist/vite.js"
+      },
+      "require": {
+        "types": "./dist/vite.d.cts",
+        "default": "./dist/vite.cjs"
+      }
+    },
+    "./webpack": {
+      "import": {
+        "types": "./dist/webpack.d.ts",
+        "default": "./dist/webpack.js"
+      },
+      "require": {
+        "types": "./dist/webpack.d.cts",
+        "default": "./dist/webpack.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "observe-browser": "./dist/cli.cjs"
+  },
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">= 20.19.0"
+  },
+  "scripts": {
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsup",
+    "prepack": "npm run build",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "size": "node scripts/size.mjs",
+    "check": "npm run typecheck && npm test && npm run build && npm run size && node scripts/check-dist.mjs",
+    "example:build": "node examples/plain/build.mjs",
+    "example:serve": "node examples/plain/serve.mjs",
+    "e2e": "tsc -p e2e/hermetic/tsconfig.json --noEmit && vitest run --config e2e/hermetic/vitest.config.ts",
+    "perf": "node e2e/perf/run.mjs",
+    "format": "prettier --write \"{src,scripts,examples}/**/*.{ts,tsx,mjs}\""
+  },
+  "dependencies": {
+    "web-vitals": "^6.2.3"
+  },
+  "peerDependencies": {
+    "@angular/core": ">=19.0.0",
+    "@angular/router": ">=19.0.0",
+    "@tanstack/react-router": ">=1.0.0",
+    "next": ">=15.3.0",
+    "react": ">=18.0.0",
+    "react-router": ">=6.4.0",
+    "vue": ">=3.3.0",
+    "vue-router": ">=4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@angular/core": {
+      "optional": true
+    },
+    "@angular/router": {
+      "optional": true
+    },
+    "@tanstack/react-router": {
+      "optional": true
+    },
+    "next": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "react-router": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    },
+    "vue-router": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@angular/common": "22.3.0",
+    "@angular/compiler": "22.3.0",
+    "@angular/core": "22.3.0",
+    "@angular/platform-browser": "22.3.0",
+    "@angular/router": "22.3.0",
+    "@opentelemetry/api": "1.10.0",
+    "@opentelemetry/instrumentation": "0.301.2",
+    "@opentelemetry/instrumentation-fetch": "0.301.2",
+    "@opentelemetry/instrumentation-xml-http-request": "0.301.2",
+    "@opentelemetry/sdk-trace-base": "2.12.1",
+    "@opentelemetry/sdk-trace-web": "2.12.1",
+    "@react-router/dev": "8.5.3",
+    "@tanstack/react-router": "1.170.46",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "esbuild": "0.28.2",
+    "jsdom": "31.0.1",
+    "next": "16.4.6",
+    "playwright-core": "^1.56.1",
+    "prettier": "3.2.5",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-router": "8.5.3",
+    "react-router-dom-v6": "npm:react-router-dom@6.30.6",
+    "react-router-v7": "npm:react-router@7.18.7",
+    "rxjs": "7.8.2",
+    "tsup": "9.0.0",
+    "typescript": "5.9.3",
+    "vite": "8.4.0",
+    "vitest": "5.1.2",
+    "vue": "3.5.46",
+    "vue-router": "4.6.5",
+    "vue-router-v5": "npm:vue-router@5.5.3",
+    "webpack": "5.113.0",
+    "zone.js": "0.16.3"
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "chrome": {
+    "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "cases": {
+      "type-error": {
+        "cls": "TypeError",
+        "msg": "Cannot read properties of undefined (reading 'id')",
+        "stack": "TypeError: Cannot read properties of undefined (reading 'id')\n    at OrderView.render (http://127.0.0.1:58043/app.js:20:27)\n    at renderOrder (http://127.0.0.1:58043/app.js:25:26)\n    at loadOrder (http://127.0.0.1:58043/app.js:29:10)\n    at http://127.0.0.1:58043/app.js:33:3\n    at run (http://127.0.0.1:58043/app.js:12:5)\n    at http://127.0.0.1:58043/app.js:32:1"
+      },
+      "anonymous-callback": {
+        "cls": "TypeError",
+        "msg": "Cannot read properties of null (reading 'x')",
+        "stack": "TypeError: Cannot read properties of null (reading 'x')\n    at http://127.0.0.1:58043/app.js:38:17\n    at Array.map (<anonymous>)\n    at http://127.0.0.1:58043/app.js:37:7\n    at run (http://127.0.0.1:58043/app.js:12:5)\n    at http://127.0.0.1:58043/app.js:36:1"
+      },
+      "eval": {
+        "cls": "Error",
+        "msg": "from eval",
+        "stack": "Error: from eval\n    at evaluated (eval at <anonymous> (http://127.0.0.1:58043/app.js:43:3), <anonymous>:1:31)\n    at eval (eval at <anonymous> (http://127.0.0.1:58043/app.js:43:3), <anonymous>:1:57)\n    at http://127.0.0.1:58043/app.js:43:3\n    at run (http://127.0.0.1:58043/app.js:12:5)\n    at http://127.0.0.1:58043/app.js:42:1"
+      },
+      "arrow": {
+        "cls": "RangeError",
+        "msg": "out of range",
+        "stack": "RangeError: out of range\n    at fail (http://127.0.0.1:58043/app.js:48:11)\n    at http://127.0.0.1:58043/app.js:50:3\n    at run (http://127.0.0.1:58043/app.js:12:5)\n    at http://127.0.0.1:58043/app.js:46:1"
+      },
+      "async": {
+        "cls": "Error",
+        "msg": "async failure",
+        "stack": "Error: async failure\n    at asyncFailure (http://127.0.0.1:58043/app.js:55:9)"
+      }
+    }
+  },
+  "firefox": {
+    "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:109.0) Gecko/20100101 Firefox/109.0",
+    "cases": {
+      "type-error": {
+        "cls": "TypeError",
+        "msg": "order.customer is undefined",
+        "stack": "render@http://127.0.0.1:58048/app.js:20:5\nrenderOrder@http://127.0.0.1:58048/app.js:25:26\nloadOrder@http://127.0.0.1:58048/app.js:29:10\n@http://127.0.0.1:58048/app.js:33:3\nrun@http://127.0.0.1:58048/app.js:12:5\n@http://127.0.0.1:58048/app.js:32:4\n"
+      },
+      "anonymous-callback": {
+        "cls": "TypeError",
+        "msg": "null has no properties",
+        "stack": "@http://127.0.0.1:58048/app.js:38:5\n@http://127.0.0.1:58048/app.js:37:7\nrun@http://127.0.0.1:58048/app.js:12:5\n@http://127.0.0.1:58048/app.js:36:4\n"
+      },
+      "eval": {
+        "cls": "Error",
+        "msg": "from eval",
+        "stack": "evaluated@http://127.0.0.1:58048/app.js line 43 > eval:1:31\n@http://127.0.0.1:58048/app.js line 43 > eval:1:57\n@http://127.0.0.1:58048/app.js:43:3\nrun@http://127.0.0.1:58048/app.js:12:5\n@http://127.0.0.1:58048/app.js:42:4\n"
+      },
+      "arrow": {
+        "cls": "RangeError",
+        "msg": "out of range",
+        "stack": "fail@http://127.0.0.1:58048/app.js:48:11\n@http://127.0.0.1:58048/app.js:50:3\nrun@http://127.0.0.1:58048/app.js:12:5\n@http://127.0.0.1:58048/app.js:46:4\n"
+      },
+      "async": {
+        "cls": "Error",
+        "msg": "async failure",
+        "stack": "asyncFailure@http://127.0.0.1:58048/app.js:55:9\n"
+      }
+    }
+  },
+  "javascriptcore": {
+    "ua": "jsc",
+    "cases": {
+      "type-error": {
+        "cls": "TypeError",
+        "msg": "undefined is not an object (evaluating 'order.customer.id')",
+        "stack": "render@/app/scripts/stack-capture/app.js:20:26\nrenderOrder@/app/scripts/stack-capture/app.js:25:32\nloadOrder@/app/scripts/stack-capture/app.js:29:21\n@/app/scripts/stack-capture/app.js:33:12\nrun@/app/scripts/stack-capture/app.js:12:7\nglobal code@/app/scripts/stack-capture/app.js:32:4"
+      },
+      "anonymous-callback": {
+        "cls": "TypeError",
+        "msg": "null is not an object (evaluating 'null.x')",
+        "stack": "@/app/scripts/stack-capture/app.js:38:16\nmap@[native code]\n@/app/scripts/stack-capture/app.js:37:10\nrun@/app/scripts/stack-capture/app.js:12:7\nglobal code@/app/scripts/stack-capture/app.js:36:4"
+      },
+      "eval": {
+        "cls": "Error",
+        "msg": "from eval",
+        "stack": "evaluated@\neval code@\neval@[native code]\n@/app/scripts/stack-capture/app.js:43:7\nrun@/app/scripts/stack-capture/app.js:12:7\nglobal code@/app/scripts/stack-capture/app.js:42:4"
+      },
+      "arrow": {
+        "cls": "RangeError",
+        "msg": "out of range",
+        "stack": "fail@/app/scripts/stack-capture/app.js:48:25\n@/app/scripts/stack-capture/app.js:50:7\nrun@/app/scripts/stack-capture/app.js:12:7\nglobal code@/app/scripts/stack-capture/app.js:46:4"
+      },
+      "async": {
+        "cls": "Error",
+        "msg": "async failure",
+        "stack": "asyncFailure@/app/scripts/stack-capture/app.js:55:18"
+      }
+    }
+  }
+}
