@@ -33,7 +33,8 @@ forEachBrowser("page load", (b) => {
     // and the browser as its user agent names it - never the string itself.
     const [beacon] = t.collector.accepted();
     expect(beacon).toMatchObject({ v: 1, sdk: SDK_VERSION, rel: "e2e-1", env: "e2e", sr: 1 });
-    const os = { darwin: "macOS", linux: "Linux", win32: "Windows" }[process.platform as string];
+    // Playwright's WebKit says it is Safari on a Mac wherever it runs: on a Linux runner too.
+    const os = b.name === "webkit" ? "macOS" : { darwin: "macOS", linux: "Linux", win32: "Windows" }[process.platform as string];
     expect(beacon.ua).toEqual({ b: { chrome: "Chrome", firefox: "Firefox", webkit: "Safari" }[b.name], bv: expect.stringMatching(/^\d+$/), os, dc: "desktop" });
     expect(beacon.sid).toMatch(/^s_[0-9A-Za-z]{16}$/);
     expect(view.id).toBe(traceId);
