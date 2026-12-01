@@ -77,7 +77,9 @@ jobs:
 
   e2e:
     name: e2e (Chrome, Firefox, WebKit)
-    runs-on: ubuntu-latest
+    # Not ubuntu-latest: it is 26.04 now, for which this playwright-core has
+    # no Firefox or WebKit build. Move on when playwright-core does.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
