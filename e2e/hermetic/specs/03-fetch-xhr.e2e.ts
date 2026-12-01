@@ -133,6 +133,8 @@ forEachBrowser("fetch and XHR", (b) => {
     const t = await start(b);
     await t.open("/");
     await t.tap("fetch");
+    // The request has to be back before the view is left: its span is written as it ends.
+    await t.marked("fetched");
     const view = await sendView(t);
     const clicked = view.t!.find((s) => s.n.startsWith("GET /api/orders/"))!;
     expect(clicked.ui).toMatch(/^button#fetch\b/);
