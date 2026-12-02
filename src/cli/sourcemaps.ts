@@ -4,10 +4,12 @@ import { DEBUG_ID } from "./inject";
 
 /**
  * Limits the API enforces (15 MB a file is the most it reads of a map),
- * checked before anything is sent.
+ * checked before anything is sent. A release took 500 files until the API
+ * raised it to 1,000 on 2026-12-02: a build that splits a chunk per route
+ * passes 500 scripts without being large.
  */
 export const LIMITS = {
-  files: 500,
+  files: 1000,
   fileBytes: 15 * 1024 * 1024,
   releaseBytes: 500 * 1024 * 1024,
   releaseLength: 64,

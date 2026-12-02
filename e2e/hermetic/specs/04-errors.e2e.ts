@@ -117,14 +117,27 @@ forEachBrowser("errors", (b) => {
     expect(uncaught.bc!.find((c) => c.m.startsWith("GET /api/orders"))!.sc).toBe(200);
     // Offsets: ms before the error, by the page's own clock (each handler marked when it ran).
     const offset = (e: WireError, m: string) => e.bc!.find((c) => c.m === m)!.o;
-    const near = (actual: number, expected: number) => expect(Math.abs(actual - expected)).toBeLessThanOrEqual(40);
-    near(offset(uncaught, "button#warn.btn[data-test=warn]"), marks.thrown - marks.warn);
-    near(offset(uncaught, "button#navigate.btn"), marks.thrown - marks.navigate);
-    near(offset(uncaught, "button#throw.btn.danger"), marks.thrown - marks.throw);
-    near(offset(captured, "button#capture.btn"), 0);
+    const [warn, navigate, thrower] = ["button#warn.btn[data-test=warn]", "button#navigate.btn", "button#throw.btn.danger"];
+    // Between two crumbs the offsets are exact: each is stamped inside its click's own dispatch, as its mark is.
+    const gap = (earlier: string, later: string, expected: number) =>
+      expect(Math.abs(offset(uncaught, earlier) - offset(uncaught, later) - expected)).toBeLessThanOrEqual(40);
+    gap(warn, navigate, marks.navigate - marks.warn);
+    gap(navigate, thrower, marks.throw - marks.navigate);
+    // Back from the error they are counted from when the SDK took it, a moment after the page threw it. A loaded
+    // runner stretches that moment (59.9 ms on CI, against the 40 allowed), so it has room of its own: never
+    // earlier than the page's own figure, and within a second of it, which a wrong anchor would not be.
+    const LATE = 1_000;
+    const since = (actual: number, expected: number) => {
+      expect(actual).toBeGreaterThanOrEqual(expected - 40);
+      expect(actual).toBeLessThanOrEqual(expected + LATE);
+    };
+    since(offset(uncaught, warn), marks.thrown - marks.warn);
+    since(offset(uncaught, navigate), marks.thrown - marks.navigate);
+    since(offset(uncaught, thrower), marks.thrown - marks.throw);
+    since(offset(captured, "button#capture.btn"), 0);
     // Ending just before the error: the click that set it off.
-    expect(uncaught.bc!.at(-1)!.o).toBeLessThanOrEqual(40);
-    expect(captured.bc!.at(-1)!.o).toBeLessThanOrEqual(40);
+    expect(uncaught.bc!.at(-1)!.m).toBe(thrower);
+    expect(captured.bc!.at(-1)!.o).toBeLessThanOrEqual(LATE);
 
     // The view the errors happened in counts them; the page's URL kept its query, masked.
     const [load, order] = views;
