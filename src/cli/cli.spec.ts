@@ -308,7 +308,7 @@ it("checks the token, the release and the limits before sending anything", async
 
   expect(await uploadSourceMaps(options({ dir: empty }), deps())).toBe(1);
 
-  for (let i = 0; i < 501; i++)
+  for (let i = 0; i < 1001; i++)
     await writeFile(join(empty, `${i}.js.map`), "{}");
 
   expect(await uploadSourceMaps(options({ dir: empty }), deps())).toBe(1);
@@ -316,7 +316,7 @@ it("checks the token, the release and the limits before sending anything", async
   expect(api.requests).toHaveLength(0);
 
   expect(lines.join("\n")).toMatch(
-    /OBSERVE_UPLOAD_TOKEN[\s\S]*--release[\s\S]*No \.map files[\s\S]*501 files/,
+    /OBSERVE_UPLOAD_TOKEN[\s\S]*--release[\s\S]*No \.map files[\s\S]*1001 files/,
   );
 });
 
