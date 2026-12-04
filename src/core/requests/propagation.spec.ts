@@ -55,7 +55,7 @@ describe("trace propagation", () => {
     ]);
   });
 
-  it("leaves cross-origin requests alone unless they are targets", async () => {
+  it("leaves cross-origin requests alone unless they are targets, and keeps the page's own origin", async () => {
     start({
       tracePropagationTargets: [
         "https://api.example.com",
@@ -68,18 +68,20 @@ describe("trace propagation", () => {
     await fetch("https://cdn.example.com/a");
     await fetch("/same-origin");
 
+    // The list adds to the page's own origin: an app that lists only its
+    // API keeps the headers on its same-origin calls.
     expect(h.calls.map((c) => c.headers.get("traceparent") !== null)).toEqual([
       false,
       true,
       true,
-      false,
+      true,
     ]);
 
     expect(h.calls.map((c) => c.headers.has("tracestate"))).toEqual([
       false,
       true,
       true,
-      false,
+      true,
     ]);
 
     h.hide();
@@ -88,7 +90,26 @@ describe("trace propagation", () => {
       ["GET", "other.example.org", 0],
       ["POST", "api.example.com", 1],
       ["GET", "cdn.example.com", 1],
-      ["GET", "localhost:3000", 0],
+      ["GET", "localhost:3000", 1],
+    ]);
+  });
+
+  it("sends the trace headers nowhere with an empty list", async () => {
+    start({ tracePropagationTargets: [] });
+
+    await fetch("/same-origin");
+    await fetch("https://api.example.com/orders/1");
+
+    expect(h.calls.map((c) => c.headers.has("traceparent"))).toEqual([
+      false,
+      false,
+    ]);
+
+    h.hide();
+
+    expect(h.views()[0].t!.map((s) => [s.h, s.p])).toEqual([
+      ["localhost:3000", 0],
+      ["api.example.com", 0],
     ]);
   });
 

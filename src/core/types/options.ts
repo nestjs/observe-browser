@@ -47,11 +47,13 @@ export interface ObserveOptions {
         navigation: ObserveNavigation;
       }) => number);
   /**
-   * Requests that get `traceparent` and `tracestate`: a string matches as a
-   * substring of the absolute URL, a RegExp is tested against it. Default:
-   * same origin only. Setting it replaces the default, so list your own
-   * origin too if same-origin calls should keep it. A cross-origin API must
-   * allow both headers in its CORS `allowedHeaders`.
+   * Requests to other origins that get `traceparent` and `tracestate`, on
+   * top of the page's own origin, which always does: a string matches as a
+   * substring of the absolute URL, a RegExp is tested against it. List the
+   * origin of an API the page calls on another origin, e.g.
+   * `["https://api.example.com"]`; that API must allow both headers in its
+   * CORS `allowedHeaders`, if it sets any. An empty list sends them nowhere,
+   * the page's own origin included.
    */
   tracePropagationTargets?: (string | RegExp)[];
   /**

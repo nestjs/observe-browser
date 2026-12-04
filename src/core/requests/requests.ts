@@ -58,9 +58,13 @@ export function beginRequest(
     method: (method || "GET").toUpperCase(),
     url,
     // Not while consent is pending: a trace header leaves the page too.
+    // The page's own origin always, plus the targets the app lists: a list
+    // that replaced it took the headers off same-origin calls for whoever
+    // listed only their API. An empty list is the way to send them nowhere.
     propagate:
       consentState === "granted" &&
-      (targets ? matches(targets, url.href) : url.origin === location.origin),
+      (!targets || targets.length > 0) &&
+      (url.origin === location.origin || matches(targets, url.href)),
     id: spanId(),
     // In the same view only: a link's click is not what the next page loads.
     input:
