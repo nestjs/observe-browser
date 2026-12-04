@@ -1,6 +1,6 @@
 {
   "name": "@nestjs/observe-browser",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Browser SDK for NestJS Observe - page views, Web Vitals, fetch/XHR spans and errors, joined to your Nest traces",
   "author": "Kamil Mysliwiec",
   "homepage": "https://observe.nestjs.com",
