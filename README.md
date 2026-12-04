@@ -76,7 +76,7 @@ app.enableCors({
 
 ## Frameworks
 
-Each adapter is its own entry point and imports only its own framework.
+Each adapter is its own entry point and imports only its own framework. Each takes the options `init()` takes, `tracePropagationTargets` among them; the examples below leave it out for brevity.
 
 ### Angular (19 and later)
 
