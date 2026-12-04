@@ -36,7 +36,8 @@ observe.init({
   endpoint: config.endpoint,
   release: __RELEASE__,
   environment: "e2e",
-  tracePropagationTargets: [location.origin, ...(api ? [api] : [])],
+  // On top of the page's own origin. Not an empty list: that sends the trace headers nowhere.
+  tracePropagationTargets: api ? [api] : undefined,
   // A 5xx becomes a handled HTTPError; a click that sent requests or took long, a span of its view.
   integrations: [failedRequests(), clickSpans()],
   debug: true,

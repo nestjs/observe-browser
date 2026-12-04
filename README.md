@@ -24,7 +24,7 @@ Call `observe.init()` once, and the page starts reporting:
 
 - **Views** — every page load and route change, named by its route template (`/orders/:id`).
 - **Web Vitals** — LCP, INP, CLS, FCP and TTFB per view, with the element, script or resource behind each.
-- **Requests** — a span per fetch and XHR, carrying `traceparent` to your own origin so the backend trace continues the page's.
+- **Requests** — a span per fetch and XHR, carrying `traceparent` to your own origin and the APIs you list, so the backend trace continues the page's.
 - **Errors** — uncaught errors and rejections, and what you capture, with stack frames, the `cause` chain and the breadcrumbs that led up to them.
 - **Custom spans** — time anything with `observe.span()`.
 
@@ -45,14 +45,38 @@ observe.init({
   publicKey: "pk_…", // the browser app's public key; safe to ship
   release: "2f1c9e7", // the build, to match uploaded source maps
   environment: "production",
+  // Your API's origin, when it isn't the page's own.
+  tracePropagationTargets: ["https://api.example.com"],
 });
 ```
 
 Call it once, as early as the page allows. It is safe to import and call on a server, where it does nothing, and it never throws.
 
+### API on another origin
+
+The page's calls to your API carry `traceparent` and `tracestate`, and `@nestjs/observe` continues the page's trace from them: a page view and the API requests it made are one trace.
+
+Calls to the page's own origin always carry them. An API on another origin — `app.example.com` calling `api.example.com`, or another port on `localhost` — gets them only when `tracePropagationTargets` lists it. The list adds to the page's own origin, so the API is all it needs. Leave the option out when the API is served from the page's origin.
+
+Without it, the calls succeed but carry no trace headers, so the page and the API report two separate traces. This is easy to miss: behind a dev-server proxy the API is on the page's origin, so traces join locally and split in production.
+
+If the API's CORS sets `allowedHeaders`, add both headers there first: a listed API whose CORS refuses them fails the browser's preflight, and the calls themselves break. Nest's `enableCors()` with no `allowedHeaders` accepts them already.
+
+```ts
+// main.ts of the Nest API — only if it sets allowedHeaders
+app.enableCors({
+  origin: ["https://app.example.com"],
+  allowedHeaders: [
+    // ...the headers you allow already
+    "traceparent",
+    "tracestate",
+  ],
+});
+```
+
 ## Frameworks
 
-Each adapter is its own entry point and imports only its own framework.
+Each adapter is its own entry point and imports only its own framework. Each takes the options `init()` takes, `tracePropagationTargets` among them; the examples below leave it out for brevity.
 
 ### Angular (19 and later)
 
@@ -205,7 +229,7 @@ If the user comes back to a tab whose view was already sent and the page does so
 | `sampleRate` | `1` | Share of sessions recorded. An unsampled session sends nothing. |
 | `errorSampleRate` | `1` | Share of errors kept within a recorded session. |
 | `viewSampleRate` | `1` | Share of views, or a function of `{ route, url, navigation }`. Its `route` is the folded URL path, not the adapter's template: the view has not been named yet. |
-| `tracePropagationTargets` | same origin | Requests that get `traceparent`: strings match as substrings of the URL, RegExps are tested. |
+| `tracePropagationTargets` | - | Other origins whose requests get `traceparent` and `tracestate`, on top of the page's own, which always does: strings match as substrings of the URL, RegExps are tested. `[]` sends them nowhere. |
 | `openTelemetry` | `"auto"` | A view started inside an active OpenTelemetry span takes its trace id. `"off"`: never. |
 | `consent` | `"granted"` | `"pending"` holds everything until `observe.consent(true)`. |
 | `viewOnReturn` | `true` | A new view when the user returns to a tab whose view was sent. See [What a view is](#what-a-view-is). |
@@ -292,16 +316,7 @@ While pending, nothing leaves the page: no beacon, no session in `sessionStorage
 
 ## Tracing across to your API
 
-Same-origin requests get `traceparent` and `tracestate`, and `@nestjs/observe` continues the page's trace from them. For an API on another origin:
-
-```ts
-observe.init({
-  publicKey: "pk_…",
-  tracePropagationTargets: [location.origin, "https://api.example.com"],
-});
-```
-
-That API must allow both headers in its CORS `allowedHeaders`. A `traceparent` already on a request (from OpenTelemetry, say) is kept, never overwritten.
+Same-origin requests get `traceparent` and `tracestate`, and `@nestjs/observe` continues the page's trace from them. An API on another origin goes in `tracePropagationTargets`, and its CORS has to let both headers through — see [API on another origin](#api-on-another-origin). A `traceparent` already on a request (from OpenTelemetry, say) is kept, never overwritten.
 
 ## Add-ons
 
