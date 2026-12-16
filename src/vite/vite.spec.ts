@@ -428,3 +428,71 @@ it("runs in a real vite build: the emitted bundle injected and its map uploaded 
 
   expect(JSON.parse(api.puts.get(`assets/${script}.map`)!).debugId).toBe(id);
 }, 60_000);
+
+it.each([
+  // TanStack Start.
+  { sharedPlugins: true },
+  // React Router's framework mode.
+  { sharedPlugins: true, sharedConfigBuild: true },
+])(
+  "handles the client's build and leaves the server's alone when they share the plugin: %o",
+  async (shared) => {
+    const { createBuilder } = await import("vite");
+
+    await writeFile(
+      join(dir, "index.html"),
+      '<!doctype html><script type="module" src="/main.js"></script>',
+    );
+
+    await writeFile(join(dir, "main.js"), 'console.log("client");\n');
+
+    await writeFile(
+      join(dir, "server.js"),
+      'export const handler = () => "server";\n',
+    );
+
+    const builder = await createBuilder({
+      root: dir,
+      configFile: false,
+      logLevel: "silent",
+      build: { sourcemap: "hidden" },
+      environments: {
+        client: { build: { outDir: "dist/client" } },
+        ssr: {
+          build: {
+            outDir: "dist/server",
+            rolldownOptions: {
+              input: join(dir, "server.js"),
+              output: { entryFileNames: "server.js" },
+            },
+          },
+        },
+      },
+      builder: {
+        ...shared,
+        async buildApp({ build, environments }) {
+          await build(environments.client);
+          await build(environments.ssr);
+        },
+      },
+      plugins: [
+        observeSourceMaps({
+          release: "vite-3",
+          uploadToken: "ut_vite",
+          endpoint: api.endpoint,
+        }),
+      ],
+    });
+
+    await builder.buildApp();
+
+    expect(api.presigns.map((p) => p.body.files.map((f) => f.name))).toEqual([
+      [expect.stringMatching(/^assets\/index-.+\.js\.map$/)],
+    ]);
+
+    expect(
+      await readFile(join(dir, "dist", "server", "server.js"), "utf8"),
+    ).not.toContain("debugId");
+  },
+  60_000,
+);
