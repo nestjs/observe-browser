@@ -71,6 +71,18 @@ export function observeSourceMaps(
   let root = process.cwd();
   let ssr = false;
 
+  // TanStack Start and React Router build the client and the server in one
+  // go and share the plugins between the two, so the build `configResolved`
+  // last heard of may not be the one a hook runs for. From Vite 6 on, the
+  // hook's own context says which it is.
+  const isServer = (context: unknown) => {
+    const { environment } = context as {
+      environment?: { config: { consumer?: string } };
+    };
+
+    return environment ? environment.config.consumer == "server" : ssr;
+  };
+
   return {
     name: "observe-source-maps",
     apply: "build",
@@ -85,7 +97,7 @@ export function observeSourceMaps(
       // the scripts as they will be written.
       order: "pre",
       handler(_output, bundle) {
-        if (ssr || options.debugIds === false) return;
+        if (isServer(this) || options.debugIds === false) return;
 
         for (const item of Object.values(bundle)) {
           try {
@@ -99,7 +111,7 @@ export function observeSourceMaps(
     async writeBundle(output, bundle) {
       const dir = output.dir || (output.file && dirname(output.file));
 
-      if (ssr || !dir) return;
+      if (isServer(this) || !dir) return;
 
       const [emitted, injected] = emittedBy(bundle, options.debugIds !== false);
 
