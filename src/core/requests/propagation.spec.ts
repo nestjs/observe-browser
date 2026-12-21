@@ -174,6 +174,28 @@ describe("trace propagation", () => {
     expect(h.calls[0].headers.get("traceparent")).toMatch(/^00-/);
   });
 
+  it("names a relative URL as the browser resolves it, against the page's <base>", async () => {
+    // Every Angular app has `<base href="/">`: at /detail/12, `api/heroes/12`
+    // is /api/heroes/12.
+    const base = document.createElement("base");
+
+    base.href = "/";
+    document.head.prepend(base);
+
+    try {
+      history.replaceState(null, "", "/detail/12");
+      start();
+
+      await fetch("api/heroes/12");
+      await h.advance(0);
+      h.hide();
+    } finally {
+      base.remove();
+    }
+
+    expect(h.views()[0].t).toMatchObject([{ n: "GET /api/heroes/:id" }]);
+  });
+
   it("never instruments its own endpoint or ignoreUrls", async () => {
     start({ ignoreUrls: ["/health"] });
     await fetch(`${ENDPOINT}/browser/v1/other`);

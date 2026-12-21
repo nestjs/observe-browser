@@ -39,7 +39,8 @@ export function beginRequest(
 ): TrackedRequest | undefined {
   if (!started || consentState === "denied" || disabled) return;
 
-  const url = new URL(raw, location.href);
+  // As the browser resolves it: against the page's <base>, if there is one.
+  const url = new URL(raw, document.baseURI);
 
   if (url.href.startsWith(ingestBase) || matches(config.ignoreUrls, url.href))
     return;

@@ -90,6 +90,30 @@ describe("XHR", () => {
     });
   });
 
+  it("names a relative URL as the browser resolves it, against the page's <base>", async () => {
+    // Angular's HttpClient sends through XHR unless told to use fetch.
+    const base = document.createElement("base");
+
+    base.href = "/";
+    document.head.prepend(base);
+
+    try {
+      history.replaceState(null, "", "/detail/12");
+      start();
+
+      const xhr = new XMLHttpRequest();
+
+      xhr.open("GET", "api/heroes/12");
+      xhr.send();
+      await h.advance(30);
+      h.hide();
+    } finally {
+      base.remove();
+    }
+
+    expect(h.views()[0].t![0]).toMatchObject({ n: "GET /api/heroes/:id" });
+  });
+
   it("keeps a traceparent the page set itself", async () => {
     start();
 
