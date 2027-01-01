@@ -7,7 +7,7 @@
  */
 import { ObserveRoutes } from "@nestjs/observe-browser/next";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { Settled } from "../components/settled";
 
 export const metadata = { title: "observe-browser hermetic e2e: next" };
@@ -35,7 +35,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             Broken
           </Link>
         </nav>
-        <main>{children}</main>
+        <main>
+          <Suspense>{children}</Suspense>
+        </main>
       </body>
     </html>
   );
