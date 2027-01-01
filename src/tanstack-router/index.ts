@@ -38,15 +38,24 @@ export interface TanStackRouterLike {
  * router it was given. On the server it does nothing: the SDK only starts in
  * the browser.
  */
-export function withObserveRouter<R extends TanStackRouterLike>(router: R): R {
+export function withObserveRouter<
+  // No `state` here: its type leads back to this call through the app's
+  // `interface Register { router: typeof router }`, and `router` becomes `any`.
+  R extends Pick<TanStackRouterLike, "subscribe">,
+>(router: R): R {
+  // Start creates the server's router without a history: it has no state yet.
+  if (typeof window == "undefined") return router;
+
+  const source = router as unknown as TanStackRouterLike;
+
   const name = (): void => {
-    const { location, matches } = router.state;
+    const { location, matches } = source.state;
     const match = matches[matches.length - 1];
 
     if (!match || !samePath(match.pathname, location.pathname)) return;
 
     const fullPath =
-      match.fullPath ?? router.routesById?.[match.routeId]?.fullPath;
+      match.fullPath ?? source.routesById?.[match.routeId]?.fullPath;
 
     observe.setRoute(
       fullPath != null
