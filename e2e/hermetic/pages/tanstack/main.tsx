@@ -95,6 +95,13 @@ const router = withObserveRouter(
   createRouter({ routeTree, basepath: "/tanstack", defaultOnCatch: observeOnCatch, defaultErrorComponent: ErrorPage }),
 );
 
+// What types an app's links: each `to` above is checked against the routes.
+declare module "@tanstack/react-router" {
+  interface Register {
+    router: typeof router;
+  }
+}
+
 createRoot(document.getElementById("root")!, observeRootErrorHandlers()).render(<RouterProvider router={router} />);
 
 (window as any).e2e = { observe, seen, router };

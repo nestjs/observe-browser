@@ -49,6 +49,7 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
+  vi.unstubAllGlobals();
   await act(async () => root?.unmount());
   root = undefined;
   stop();
@@ -248,6 +249,14 @@ it("names a server-rendered first view, resolved without onResolved, once it has
   ]);
 
   expect(views().slice(-1)).toEqual([["/orders/8812", "/orders/:orderId"]]);
+});
+
+it("leaves a server's router alone, which Start creates without a history", () => {
+  const { routeTree } = app().options;
+  const router = createRouter({ routeTree, isServer: true });
+
+  vi.stubGlobal("window", undefined);
+  expect(withObserveRouter(router)).toBe(router);
 });
 
 it("reports a loader's error once, unhandled, on the view named by its route", async () => {
