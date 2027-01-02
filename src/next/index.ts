@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { createElement, type ReactElement, useEffect } from "react";
 // Fully specified: `next` has no exports map, so Node's ESM resolver needs
 // the file name, and Next's own bundler aliases `navigation.js` either way.
 import { useRouter as usePagesRouter } from "next/compat/router.js";
@@ -85,7 +85,15 @@ export function pagesRouteTemplate(pathname: string): string {
  * In the App Router the template comes from the path and `useParams()`; in
  * the Pages Router from `router.pathname` on each `routeChangeComplete`.
  */
-export function ObserveRoutes(): null {
+export function ObserveRoutes(): ReactElement | null {
+  // Nothing on the server: there, under `cacheComponents`, both hooks suspend
+  // the layout on a route with unknown params, and `next build` fails. Not a
+  // `Suspense` boundary: React hydrates one after the rest of the page, so
+  // the first errors would miss the route's name.
+  return typeof window == "undefined" ? null : createElement(RouteNames);
+}
+
+function RouteNames(): null {
   const pages = usePagesRouter();
   const pathname = usePathname();
   const params = useParams();

@@ -1,5 +1,6 @@
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import { client } from "../core/client";
 import {
   createHarness,
@@ -38,9 +39,15 @@ const next = vi.hoisted(() => ({
   },
 }));
 
+// On the server, as in a prerender under `cacheComponents`: no URL data.
+const inBrowser = <T>(value: T): T => {
+  if (typeof window == "undefined") throw new Error("outside of <Suspense>");
+  return value;
+};
+
 vi.mock("next/navigation.js", () => ({
-  usePathname: () => next.pathname,
-  useParams: () => next.params,
+  usePathname: () => inBrowser(next.pathname),
+  useParams: () => inBrowser(next.params),
 }));
 
 vi.mock("next/compat/router.js", () => ({ useRouter: () => next.pages }));
@@ -112,6 +119,16 @@ describe("App Router", () => {
       "/ → /orders/:id",
       "/orders/:id → /docs/:slug*",
     ]);
+  });
+
+  it("reads no URL data on the server, so a layout with it can be prerendered", () => {
+    vi.stubGlobal("window", undefined);
+
+    try {
+      expect(renderToString(createElement(ObserveRoutes))).toBe("");
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it.each([

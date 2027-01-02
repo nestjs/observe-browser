@@ -11,6 +11,10 @@ if (!root) throw new Error("OBSERVE_E2E_ROOT is not set: this app is built and s
 
 export default {
   basePath: "/next",
+  // As `create-next-app` sets up a new app: a layout that reads the URL
+  // outside of a `Suspense` boundary fails the build.
+  cacheComponents: true,
+  partialPrefetching: true,
   turbopack: { root },
   outputFileTracingRoot: root,
   // The maps the e2e build reads to check where the SDK came from, and
